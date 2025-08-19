@@ -1,17 +1,10 @@
 name: CI | Update runpod package version
 
-on:
-  repository_dispatch:
-    types: [python-package-release]
-
-  push:
-    branches: ["main"]
-
-  workflow_dispatch:
+on: push
 
 jobs:
   check_dep:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Check python requirements file and update
     steps:
       - name: Checkout
@@ -20,7 +13,7 @@ jobs:
       - name: Check for new package version and update
         run: |
           echo "Fetching the current runpod version from requirements.txt..."
-          
+
           # Get current version, allowing both == and ~= in the search pattern
           current_version=$(grep -oP 'runpod[~=]{1,2}\K[^"]+' ./builder/requirements.txt)
           echo "Current version: $current_version"
@@ -30,7 +23,7 @@ jobs:
           echo "Current major.minor: $current_major_minor"
 
           echo "Fetching the latest runpod version from PyPI..."
-          
+
           # Get new version from PyPI
           new_version=$(curl -s https://pypi.org/pypi/runpod/json | jq -r .info.version)
           echo "NEW_VERSION_ENV=$new_version" >> $GITHUB_ENV
@@ -63,5 +56,6 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: Update runpod package version
           title: Update runpod package version
-          body: The package version has been updated to ${{ env.NEW_VERSION_ENV }}
+          body: The package version has been updated to ${{ env.NEW_VERSION_ENV 
+            }}
           branch: runpod-package-update
